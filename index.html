@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BUMDes Bondalem Mart — Katalog & Pemesanan WhatsApp</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="h-screen overflow-hidden flex flex-col lg:flex-row bg-[#F7F8FA] text-gray-900 select-none">
+
+  <!-- =========================================================
+       ZONE 1: LEFT SLIM NAVIGATION RAIL
+       ========================================================= -->
+  <aside class="w-full lg:w-[78px] bg-white border-b lg:border-b-0 lg:border-r border-gray-200/80 flex lg:flex-col items-center justify-between px-4 py-2.5 lg:py-5 shrink-0 z-20">
+    <!-- Brand Mark -->
+    <div class="flex items-center gap-3 lg:flex-col">
+      <div
+        onclick="switchNav('catalog')"
+        title="BUMDes Bondalem Mart"
+        class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 text-white flex items-center justify-center shadow-md shadow-emerald-600/25 cursor-pointer"
+      >
+        <i data-lucide="store" class="w-5 h-5"></i>
+      </div>
+      <span class="lg:hidden font-extrabold text-sm text-gray-900">BUMDes Bondalem Mart</span>
+    </div>
+
+    <!-- Main Navigation Icons -->
+    <nav class="flex lg:flex-col items-center gap-1.5 sm:gap-3">
+      <button
+        onclick="switchNav('catalog')"
+        data-nav="catalog"
+        title="Katalog Produk"
+        class="nav-item active w-11 h-11 rounded-xl flex items-center justify-center text-gray-400 hover:text-emerald-600 hover:bg-emerald-50/70"
+      >
+        <i data-lucide="layout-grid" class="w-5 h-5"></i>
+      </button>
+
+      <button
+        onclick="switchNav('promo')"
+        data-nav="promo"
+        title="Paket Hemat"
+        class="nav-item w-11 h-11 rounded-xl flex items-center justify-center text-gray-400 hover:text-emerald-600 hover:bg-emerald-50/70"
+      >
+        <i data-lucide="badge-percent" class="w-5 h-5"></i>
+      </button>
+
+      <button
+        onclick="switchNav('history')"
+        data-nav="history"
+        title="Riwayat Pesanan"
+        class="nav-item w-11 h-11 rounded-xl flex items-center justify-center text-gray-400 hover:text-emerald-600 hover:bg-emerald-50/70"
+      >
+        <i data-lucide="receipt" class="w-5 h-5"></i>
+      </button>
+
+      <button
+        onclick="switchNav('info')"
+        data-nav="info"
+        title="Informasi Toko"
+        class="nav-item w-11 h-11 rounded-xl flex items-center justify-center text-gray-400 hover:text-emerald-600 hover:bg-emerald-50/70"
+      >
+        <i data-lucide="info" class="w-5 h-5"></i>
+      </button>
+    </nav>
+
+    <!-- Bottom Settings Button -->
+    <div class="flex items-center gap-2 lg:flex-col">
+      <button
+        onclick="openSettingsModal()"
+        title="Pengaturan WhatsApp & Kelola Produk"
+        class="w-11 h-11 rounded-xl flex items-center justify-center text-gray-400 hover:text-emerald-600 hover:bg-emerald-50 transition"
+      >
+        <i data-lucide="settings" class="w-5 h-5"></i>
+      </button>
+    </div>
+  </aside>
+
+  <!-- =========================================================
+       ZONE 2: CENTER MAIN WORKSPACE (CATALOG / HISTORY / INFO)
+       ========================================================= -->
+  <main class="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
+
+    <!-- VIEW: CATALOG -->
+    <div id="view-catalog" class="flex-1 flex flex-col h-full overflow-hidden">
+      <!-- Top Header & Search Bar -->
+      <header class="px-5 lg:px-7 pt-5 pb-3 shrink-0">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3.5">
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 id="header-store-name" class="text-xl lg:text-2xl font-extrabold text-gray-900 tracking-tight">
+                BUMDes Bondalem Mart
+              </h1>
+              <span class="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span> Buka
+              </span>
+            </div>
+            <p class="text-xs text-gray-500 mt-0.5">
+              Hari Order: <strong id="header-order-day" class="text-gray-700">-</strong> •
+              Estimasi Kirim: <strong id="header-delivery-day" class="text-emerald-700">-</strong>
+            </p>
+          </div>
+
+          <!-- Search & Sort Controls -->
+          <div class="flex items-center gap-2.5 w-full md:w-auto">
+            <div class="relative flex-1 md:w-80">
+              <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input
+                id="search-input"
+                type="text"
+                oninput="handleSearchInput(this.value)"
+                onkeydown="handleSearchKeydown(event)"
+                placeholder="Cari produk atau qty*kode..."
+                class="w-full pl-10 pr-4 py-2.5 bg-white border border-gray-200/90 rounded-xl text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15 transition"
+              />
+            </div>
+
+            <select
+              onchange="handleSortChange(this.value)"
+              aria-label="Urutkan produk"
+              class="px-3 py-2.5 bg-white border border-gray-200/90 rounded-xl text-xs font-semibold text-gray-700 focus:outline-none focus:border-emerald-500 cursor-pointer"
+            >
+              <option value="default">Urutan Default</option>
+              <option value="name-asc">Nama A - Z</option>
+              <option value="price-asc">Harga Terendah</option>
+              <option value="price-desc">Harga Tertinggi</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Horizontal Category Pills -->
+        <div id="category-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-4 pb-1"></div>
+      </header>
+
+      <!-- Sub-header info -->
+      <div class="px-5 lg:px-7 py-1.5 flex items-center justify-between text-xs text-gray-500 shrink-0">
+        <span id="product-count-label" class="font-medium">Memuat produk...</span>
+        <span class="hidden sm:inline text-gray-400">Klik produk untuk memilih satuan Pcs atau Karton</span>
+      </div>
+
+      <!-- Scrollable Product Grid -->
+      <div class="flex-1 overflow-y-auto px-5 lg:px-7 pb-24 lg:pb-7 pt-2">
+        <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+      </div>
+    </div>
+
+    <!-- VIEW: ORDER HISTORY -->
+    <div id="view-history" class="hidden flex-1 overflow-y-auto px-5 lg:px-7 py-6">
+      <div class="max-w-3xl">
+        <h2 class="text-xl font-extrabold text-gray-900">Riwayat Pesanan</h2>
+        <p class="text-xs text-gray-500 mt-0.5 mb-5">Daftar pesanan yang pernah dibuat dari perangkat ini.</p>
+        <div id="history-list" class="space-y-4"></div>
+      </div>
+    </div>
+
+    <!-- VIEW: STORE INFO -->
+    <div id="view-info" class="hidden flex-1 overflow-y-auto px-5 lg:px-7 py-6">
+      <div class="max-w-3xl">
+        <h2 class="text-xl font-extrabold text-gray-900">Informasi Toko & Layanan</h2>
+        <p class="text-xs text-gray-500 mt-0.5 mb-5">Detail alamat operasional dan pengiriman BUMDes Bondalem Mart.</p>
+        <div id="store-info-card"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- =========================================================
+       ZONE 3: RIGHT CART PANEL ("PESANAN SAAT INI")
+       ========================================================= -->
+  <aside
+    id="cart-drawer"
+    class="fixed inset-x-0 bottom-0 lg:static lg:w-[360px] xl:w-[390px] bg-white border-t lg:border-t-0 lg:border-l border-gray-200/80 flex flex-col h-[72vh] lg:h-full z-30 shadow-2xl lg:shadow-none rounded-t-3xl lg:rounded-none translate-y-full lg:translate-y-0 transition-transform duration-300"
+  >
+    <!-- Cart Header -->
+    <div class="px-5 pt-5 pb-3.5 border-b border-gray-100 flex items-center justify-between shrink-0">
+      <div class="flex items-center gap-2.5">
+        <h2 class="text-base font-extrabold text-gray-900">Pesanan Saat Ini</h2>
+        <span
+          id="cart-count-badge"
+          class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-xs font-extrabold"
+        >0</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button
+          onclick="clearCart()"
+          class="text-xs font-semibold text-gray-400 hover:text-red-500 transition px-2 py-1 rounded-lg hover:bg-red-50"
+        >
+          Kosongkan
+        </button>
+        <button
+          onclick="toggleMobileCart(false)"
+          class="lg:hidden p-1.5 rounded-lg bg-gray-100 text-gray-600"
+        >
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Cart Scrollable List -->
+    <div id="cart-items-list" class="flex-1 overflow-y-auto px-5 py-4 space-y-2.5"></div>
+
+    <!-- Receipt Summary & Primary Order Button -->
+    <div class="p-5 border-t border-gray-100 bg-gray-50/60 shrink-0 space-y-3.5">
+      <div class="bg-white rounded-2xl p-4 border border-gray-200/70 space-y-2">
+        <div class="flex justify-between text-xs text-gray-500">
+          <span>Jumlah Kuantitas</span>
+          <span id="cart-total-qty" class="font-semibold text-gray-800">0 item</span>
+        </div>
+        <div class="flex justify-between text-xs text-gray-500">
+          <span>Subtotal Belanja</span>
+          <span id="cart-subtotal" class="font-semibold text-gray-800">Rp 0</span>
+        </div>
+        <div class="receipt-divider my-2"></div>
+        <div class="flex items-baseline justify-between">
+          <span class="text-sm font-bold text-gray-900">Estimasi Total</span>
+          <span id="cart-grand-total" class="text-lg font-extrabold text-emerald-600">Rp 0</span>
+        </div>
+      </div>
+
+      <button
+        id="btn-open-checkout"
+        onclick="openCheckoutModal()"
+        disabled
+        class="w-full py-3.5 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-bold text-sm shadow-lg shadow-emerald-600/20 disabled:shadow-none flex items-center justify-center gap-2 transition cursor-pointer"
+      >
+        <i data-lucide="send" class="w-4 h-4"></i>
+        <span>Pesan Sekarang</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Mobile Floating Cart Bar -->
+  <div class="lg:hidden fixed bottom-3 inset-x-4 z-20">
+    <button
+      onclick="toggleMobileCart(true)"
+      class="w-full py-3.5 px-5 rounded-2xl bg-emerald-600 text-white font-bold text-sm shadow-xl flex items-center justify-between"
+    >
+      <div class="flex items-center gap-2.5">
+        <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+        <span>Lihat Keranjang</span>
+      </div>
+      <span id="mobile-cart-badge" class="px-2.5 py-0.5 rounded-full bg-white text-emerald-700 text-xs font-extrabold">0</span>
+    </button>
+  </div>
+
+  <!-- =========================================================
+       MODAL 1: PILIH SATUAN (PCS / KARTON)
+       ========================================================= -->
+  <div id="unit-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="modal-panel bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-gray-100">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span id="unit-modal-code" class="text-[11px] font-semibold text-emerald-600 uppercase tracking-wider">Kode</span>
+          <h3 id="unit-modal-title" class="text-lg font-extrabold text-gray-900 mt-0.5 leading-snug">Nama Produk</h3>
+        </div>
+        <button onclick="closeUnitModal()" class="p-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-500 transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Quantity Stepper -->
+      <div class="mt-5">
+        <label class="block text-xs font-bold text-gray-700 mb-2">Jumlah Pembelian (Qty)</label>
+        <div class="flex items-center gap-3">
+          <button
+            type="button"
+            onclick="changeModalQty(-1)"
+            class="w-11 h-11 rounded-xl border border-gray-200 hover:border-emerald-500 text-lg font-bold text-gray-700 flex items-center justify-center transition"
+          >-</button>
+          <input
+            id="unit-qty-input"
+            type="number"
+            min="1"
+            value="1"
+            oninput="setModalQtyManual(this.value)"
+            class="flex-1 h-11 text-center font-extrabold text-base border border-gray-200 rounded-xl focus:outline-none focus:border-emerald-500"
+          />
+          <button
+            type="button"
+            onclick="changeModalQty(1)"
+            class="w-11 h-11 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-lg font-bold text-white flex items-center justify-center transition"
+          >+</button>
+        </div>
+      </div>
+
+      <!-- Unit Options -->
+      <div class="mt-4 space-y-2.5">
+        <label class="block text-xs font-bold text-gray-700">Pilih Satuan</label>
+
+        <div id="unit-option-base" onclick="selectModalUnit('base')">
+          <div>
+            <div class="flex items-center gap-2">
+              <span id="unit-base-name" class="text-sm font-bold text-gray-900">Pcs</span>
+              <span class="px-2 py-0.5 rounded-md bg-gray-200/80 text-gray-700 text-[10px] font-bold">Dasar</span>
+            </div>
+          </div>
+          <span id="unit-base-price" class="text-sm font-extrabold text-emerald-700">Rp 0</span>
+        </div>
+
+        <div id="unit-option-bulk" onclick="selectModalUnit('bulk')">
+          <div>
+            <div id="unit-bulk-name" class="text-sm font-bold text-gray-900">Karton</div>
+            <div id="unit-bulk-sub" class="text-xs text-gray-500">1 Karton = 12 Pcs</div>
+          </div>
+          <span id="unit-bulk-price" class="text-sm font-extrabold text-emerald-700">Rp 0</span>
+        </div>
+      </div>
+
+      <div class="mt-5 pt-4 border-t border-gray-100 flex items-center justify-between">
+        <div>
+          <span id="unit-modal-rule" class="block text-[11px] text-gray-400">Min. order 1</span>
+          <span id="unit-modal-subtotal" class="text-lg font-extrabold text-gray-900">Rp 0</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            onclick="closeUnitModal()"
+            class="px-4 py-2.5 rounded-xl border border-gray-200 text-xs font-bold text-gray-600 hover:bg-gray-50 transition"
+          >Batal</button>
+          <button
+            type="button"
+            onclick="confirmAddFromModal()"
+            class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md shadow-emerald-600/20 transition"
+          >Tambah ke Keranjang</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 2: DATA PEMBELI & KIRIM WHATSAPP (MUNCUL SAAT KLIK PESAN)
+       ========================================================= -->
+  <div id="checkout-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="modal-panel bg-white rounded-3xl max-w-lg w-full max-h-[92vh] flex flex-col shadow-2xl border border-gray-100 overflow-hidden">
+      <!-- Header -->
+      <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-lg font-extrabold text-gray-900">Lengkapi Data Pemesan</h3>
+          <p class="text-xs text-gray-500">Pesanan akan otomatis diteruskan ke WhatsApp BUMDes Bondalem Mart</p>
+        </div>
+        <button onclick="closeCheckoutModal()" class="p-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-500 transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Form Content -->
+      <form onsubmit="submitOrderToWhatsApp(event)" class="flex-1 overflow-y-auto px-6 py-5 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1.5">Nama Lengkap Pemesan *</label>
+            <input
+              id="buyer-name"
+              type="text"
+              required
+              placeholder="Contoh: Ketut Sudarma"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-emerald-500"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1.5">No. HP / WhatsApp Aktif</label>
+            <input
+              id="buyer-phone"
+              type="tel"
+              placeholder="Contoh: 08123456789"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-emerald-500"
+            />
+          </div>
+        </div>
+
+        <!-- Delivery Method Toggle -->
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1.5">Metode Pengambilan Barang</label>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" id="method-btn-delivery" onclick="setDeliveryMethod('delivery')">
+              <i data-lucide="truck" class="w-4 h-4"></i>
+              <span>Diantar ke Alamat</span>
+            </button>
+            <button type="button" id="method-btn-pickup" onclick="setDeliveryMethod('pickup')">
+              <i data-lucide="store" class="w-4 h-4"></i>
+              <span>Ambil di Toko</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Address Field -->
+        <div id="buyer-address-group">
+          <label class="block text-xs font-bold text-gray-700 mb-1.5">Alamat Lengkap / Banjar / Dusun *</label>
+          <textarea
+            id="buyer-address"
+            rows="2"
+            placeholder="Contoh: Banjar Dinas Kelod, Desa Bondalem (Dekat Balai Banjar)"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-emerald-500"
+          ></textarea>
+        </div>
+
+        <!-- Optional Notes -->
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1.5">Catatan Pesanan (Opsional)</label>
+          <input
+            id="buyer-notes"
+            type="text"
+            placeholder="Contoh: Tolong antar sore jam 4"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-emerald-500"
+          />
+        </div>
+
+        <!-- Save Profile Checkbox -->
+        <label class="flex items-center gap-2 text-xs text-gray-600 cursor-pointer select-none">
+          <input id="buyer-remember" type="checkbox" checked class="rounded text-emerald-600 focus:ring-emerald-500" />
+          <span>Simpan nama & alamat saya di perangkat ini untuk pesanan berikutnya</span>
+        </label>
+
+        <!-- Mini Order Summary -->
+        <div class="rounded-2xl bg-gray-50 border border-gray-200/80 p-3.5">
+          <div class="text-xs font-bold text-gray-700 mb-2">Ringkasan Belanja</div>
+          <div id="checkout-summary-items" class="max-h-28 overflow-y-auto divide-y divide-gray-100"></div>
+          <div class="receipt-divider my-2"></div>
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-gray-500">Total (<span id="checkout-modal-qty">0 item</span>)</span>
+            <span id="checkout-modal-total" class="text-base font-extrabold text-emerald-600">Rp 0</span>
+          </div>
+        </div>
+
+        <!-- Submit Buttons -->
+        <div class="pt-2 flex items-center justify-end gap-2.5">
+          <button
+            type="button"
+            onclick="closeCheckoutModal()"
+            class="px-4 py-3 rounded-xl border border-gray-200 text-xs font-bold text-gray-600 hover:bg-gray-50 transition"
+          >Kembali</button>
+          <button
+            type="submit"
+            class="flex-1 sm:flex-none px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2 transition cursor-pointer"
+          >
+            <i data-lucide="message-circle" class="w-4 h-4"></i>
+            <span>Kirim Pesanan ke WhatsApp</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 3: PENGATURAN WHATSAPP & KELOLA PRODUK (ADMIN)
+       ========================================================= -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="modal-panel bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-gray-100 overflow-hidden">
+      <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-lg font-extrabold text-gray-900">Pengaturan Toko & Katalog Produk</h3>
+          <p class="text-xs text-gray-500">Atur nomor WhatsApp penerima pesanan atau impor ratusan produk via CSV</p>
+        </div>
+        <button onclick="closeSettingsModal()" class="p-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-500 transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Tabs -->
+      <div class="px-6 pt-3 pb-2 border-b border-gray-100 flex items-center gap-2 shrink-0">
+        <button id="tab-btn-store" onclick="switchSettingsTab('store')">Pengaturan WhatsApp & Toko</button>
+        <button id="tab-btn-products" onclick="switchSettingsTab('products')">Kelola Produk & Import CSV</button>
+      </div>
+
+      <!-- Tab 1: Store & WhatsApp -->
+      <form id="settings-panel-store" onsubmit="handleSaveStoreSettings(event)" class="flex-1 overflow-y-auto p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1">Nama Toko / Website</label>
+          <input id="set-store-name" type="text" required class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1">Nomor WhatsApp Tujuan Order (Format 628...)</label>
+          <input id="set-wa-number" type="text" required placeholder="6281234567890" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm font-mono" />
+          <p class="text-[11px] text-gray-400 mt-1">Gunakan kode negara 62 di depan tanpa tanda + atau spasi (contoh: 6281234567890).</p>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1">Alamat Toko</label>
+          <input id="set-store-address" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1">Catatan Jadwal Pengiriman</label>
+          <input id="set-delivery-note" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm" />
+        </div>
+        <div class="pt-2 flex justify-end">
+          <button type="submit" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
+            Simpan Pengaturan
+          </button>
+        </div>
+      </form>
+
+      <!-- Tab 2: Products & Bulk CSV -->
+      <div id="settings-panel-products" class="hidden flex-1 overflow-y-auto p-6 space-y-5">
+        <!-- Bulk CSV Box -->
+        <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200/80 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 class="text-sm font-extrabold text-emerald-900">Import Massal Produk dari Excel / CSV</h4>
+              <p class="text-xs text-emerald-700">Unggah ratusan produk sekaligus menggunakan file format .csv</p>
+            </div>
+            <button
+              type="button"
+              onclick="downloadCsvTemplate()"
+              class="px-3 py-1.5 rounded-xl bg-white border border-emerald-300 text-emerald-700 text-xs font-bold hover:bg-emerald-100 transition"
+            >
+              Unduh Template CSV
+            </button>
+          </div>
+          <div>
+            <input
+              type="file"
+              accept=".csv"
+              onchange="handleCsvUpload(event)"
+              class="block w-full text-xs text-gray-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-600 file:text-white hover:file:bg-emerald-700 cursor-pointer"
+            />
+          </div>
+        </div>
+
+        <!-- Add Single Product Form -->
+        <form onsubmit="handleAddProductManual(event)" class="p-4 rounded-2xl border border-gray-200 space-y-3">
+          <h4 class="text-xs font-extrabold text-gray-800 uppercase tracking-wider">Tambah Produk Satuan</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <input id="new-prod-code" type="text" placeholder="Kode / Barcode" class="px-3 py-2 rounded-xl border border-gray-200 text-xs" />
+            <input id="new-prod-name" type="text" required placeholder="Nama Produk *" class="sm:col-span-2 px-3 py-2 rounded-xl border border-gray-200 text-xs" />
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <select id="new-prod-cat" class="px-3 py-2 rounded-xl border border-gray-200 text-xs">
+              <option value="Sembako">Sembako</option>
+              <option value="Minyak & Bumbu">Minyak & Bumbu</option>
+              <option value="Mie & Makanan Instan">Mie & Makanan Instan</option>
+              <option value="Minuman">Minuman</option>
+              <option value="Biskuit & Snack">Biskuit & Snack</option>
+              <option value="Kebutuhan Rumah">Kebutuhan Rumah</option>
+              <option value="Paket Hemat">Paket Hemat</option>
+            </select>
+            <input id="new-prod-unit-base" type="text" placeholder="Satuan (Pcs)" value="Pcs" class="px-3 py-2 rounded-xl border border-gray-200 text-xs" />
+            <input id="new-prod-price-base" type="number" required placeholder="Harga Dasar *" class="px-3 py-2 rounded-xl border border-gray-200 text-xs" />
+            <input id="new-prod-min" type="number" placeholder="Min Order (1)" value="1" class="px-3 py-2 rounded-xl border border-gray-200 text-xs" />
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <input id="new-prod-unit-bulk" type="text" placeholder="Satuan Grosir (Karton)" class="px-3 py-2 rounded-xl border border-gray-200 text-xs" />
+            <input id="new-prod-bulk-qty" type="number" placeholder="Isi per Karton" class="px-3 py-2 rounded-xl border border-gray-200 text-xs" />
+            <input id="new-prod-price-bulk" type="number" placeholder="Harga Grosir" class="px-3 py-2 rounded-xl border border-gray-200 text-xs" />
+            <input id="new-prod-img" type="text" placeholder="URL Gambar (Opsional)" class="px-3 py-2 rounded-xl border border-gray-200 text-xs" />
+          </div>
+          <div class="flex justify-end">
+            <button type="submit" class="px-4 py-2 rounded-xl bg-gray-900 hover:bg-emerald-600 text-white text-xs font-bold transition">
+              + Tambah ke Katalog
+            </button>
+          </div>
+        </form>
+
+        <!-- Existing Product List -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-gray-700">Daftar Produk Aktif (<span id="admin-total-products">0</span>)</span>
+            <button type="button" onclick="resetDefaultProducts()" class="text-[11px] font-semibold text-red-500 hover:underline">
+              Reset ke Katalog Awal
+            </button>
+          </div>
+          <div id="admin-product-list" class="max-h-48 overflow-y-auto space-y-1.5"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    function toggleMobileCart(open) {
+      const drawer = document.getElementById("cart-drawer");
+      if (open) {
+        drawer.classList.remove("translate-y-full");
+      } else {
+        drawer.classList.add("translate-y-full");
+      }
+    }
+    if (window.lucide) {
+      lucide.createIcons();
+    }
+  </script>
+</body>
+</html>
